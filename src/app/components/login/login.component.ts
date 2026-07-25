@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, inject, effect } from '@angular/core';
+import { Component, AfterViewInit, inject, effect, computed } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AutofocusDirective } from '../../directives/autofocus.directive';
@@ -25,6 +25,11 @@ export class LoginComponent implements AfterViewInit {
 	private router = inject(Router);
 	private route = inject(ActivatedRoute);
 	private snackbarService = inject(SnackbarService);
+
+	// Covers both the in-flight "remember me" silent restore (authInitialized still false) and
+	// the brief window after it succeeds but before the effect below navigates away — in both
+	// cases the login form itself must stay hidden so it never flashes on screen.
+	protected checkingSession = computed(() => !this.userStore.authInitialized() || this.userStore.isLoggedIn());
 
 	constructor() {
 		this.userStore.clearError();

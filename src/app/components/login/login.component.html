@@ -1,3 +1,15 @@
+@if (checkingSession()) {
+
+<div class="session-check">
+	<div class="hero-brand">
+		<img class="hero-logo" src="assets/checked.svg" alt="" />
+		<h1 class="hero-title">zChecklist</h1>
+	</div>
+	<span class="spinner"></span>
+</div>
+
+} @else {
+
 <div class="form" style="opacity: 0">
 	@if (!loading) {
 
@@ -70,3 +82,5 @@
 
 	}
 </div>
+
+}

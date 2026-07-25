@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /lists
+Disallow: /profile
+Disallow: /account
+Disallow: /admin
+Disallow: /contact
+Disallow: /select-lists
+Disallow: /upgrade
+Disallow: /invite
+Disallow: /coming-soon
+
+Sitemap: https://zchecklist.com/sitemap.xml

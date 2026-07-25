@@ -1,7 +1,7 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/*.{css,js,ico,png,jpg,svg,webmanifest}"]
+    "exclude": ["/assets/*", "/*.{css,js,ico,png,jpg,svg,webmanifest,txt,xml}"]
   },
   "globalHeaders": {
     "Cache-Control": "no-cache"
