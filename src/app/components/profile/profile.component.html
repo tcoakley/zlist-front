@@ -2,8 +2,13 @@
 	@if (!loading) {
 	<div class="top-bar">
 		<a routerLink="/lists" class="back-btn">&#8592; Lists</a>
+		<button class="tab-btn" [class.active]="activeTab() === 'profile'" (click)="selectTab('profile')">Profile</button>
+		<button class="tab-btn" [class.active]="activeTab() === 'settings'" (click)="selectTab('settings')">Settings</button>
 	</div>
 	<form aria-labelledby="signup-heading">
+
+		@if (activeTab() === 'profile') {
+
 		<fieldset>
 			<legend>Email</legend>
 			<label for="email" class="visually-hidden">Email</label>
@@ -68,6 +73,8 @@
 			/>
 		</fieldset>
 
+		} @else {
+
 		<label class="checkbox-row">
 			<input
 				type="checkbox"
@@ -100,6 +107,16 @@
 			<span>Move checked items to the bottom</span>
 		</label>
 
+		<div class="plan-section">
+			<span class="plan-label">Plan</span>
+			<span class="plan-value" [class.premium]="userStore.isPremium()">
+				{{ userStore.isPremium() ? 'Premium' : 'Free' }}
+			</span>
+			<a routerLink="/upgrade" class="plan-link">View plans</a>
+		</div>
+
+		}
+
 		<div class="button-group">
 			<button type="button" class="cancel" routerLink="/lists">Cancel</button>
 			<button
@@ -111,13 +128,5 @@
 			</button>
 		</div>
 	</form>
-
-	<div class="plan-section">
-		<span class="plan-label">Plan</span>
-		<span class="plan-value" [class.premium]="userStore.isPremium()">
-			{{ userStore.isPremium() ? 'Premium' : 'Free' }}
-		</span>
-		<a routerLink="/upgrade" class="plan-link">View plans</a>
-	</div>
 	}
 </div>

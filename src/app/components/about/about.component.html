@@ -1,100 +1,132 @@
 <div class="about-container" style="opacity: 0">
 	@if (!loading) {
 	<div class="top-bar">
-		<a routerLink="/lists" class="back-btn">&#8592; Lists</a>
+		@if (userStore.isLoggedIn()) {
+			<a routerLink="/lists" class="back-btn">&#8592; Lists</a>
+		} @else {
+			<a routerLink="/login" class="back-btn">&#8592; Login</a>
+		}
+		<button class="tab-btn" [class.active]="activeTab() === 'about'" (click)="selectTab('about')">About</button>
+		<button class="tab-btn" [class.active]="activeTab() === 'version'" (click)="selectTab('version')">Version</button>
 	</div>
 
 	<div class="about-content">
+
+		@if (activeTab() === 'about') {
+
+		<h1>About zChecklist</h1>
+
 		<p>zChecklist started somewhere between campgrounds, highways, and coffee shops.</p>
 
-		<p>For five years I lived and worked full-time on the road as a software developer in a Winnebago View. It was one of the best periods of my life. But despite moving constantly, one thing never became stress free: departure day.</p>
+		<p>For five years, I lived and worked full-time on the road as a software developer in a Winnebago View. It was one of the best periods of my life. But despite moving constantly, one thing never became stress-free: departure day.</p>
 
 		<p>Every time I packed up to leave, there was always that moment:</p>
 
 		<ul class="questions">
 			<li>Did I unplug the power?</li>
-			<li>Did I secure everything inside?</li>
 			<li>Did I disconnect the water?</li>
+			<li>Did I secure everything inside?</li>
 			<li>Did I unplug the weBoost antenna wire?</li>
 		</ul>
 
-		<p>On three separate occasions, I found myself pulling over just a few miles down the road wondering if I had forgotten that exact wire.</p>
+		<p>On three separate occasions, I found myself pulling over just a few miles down the road because I could not remember whether I had disconnected that exact wire.</p>
 
-		<p>I searched many times for a checklist app that worked the way I needed. I wanted something designed specifically for tasks that repeat over and over again — not a grocery list, not a project board, not a corporate workflow system. Just a clean, reliable repeatable checklist.</p>
+		<p>I searched repeatedly for a checklist app that worked the way I needed. I wanted something designed specifically for tasks that repeat over and over again—not a grocery list, a project board, or a complicated corporate workflow system.</p>
+
+		<p class="emphasis">Just a clean, reliable, repeatable checklist.</p>
 
 		<p>I never really found one.</p>
 
-		<p>So eventually I decided:</p>
+		<p>So I told myself:</p>
 
-		<p class="emphasis">one day I'll build it myself.</p>
+		<p class="emphasis">One day, I'll build it.</p>
 
 		<p>And this is that project.</p>
 
-		<p>As I see it, there are really three different kinds of lists:</p>
+		<h2>Three Kinds of Lists</h2>
+
+		<p>As I see it, most lists fall into three categories.</p>
 
 		<div class="list-type">
 			<h2>1. Disposable Lists</h2>
-			<p>These are things like grocery lists or one-time task lists:</p>
+			<p>These are grocery lists, packing notes, and one-time collections of tasks:</p>
 			<ul>
-				<li>create it</li>
-				<li>check things off</li>
-				<li>throw it away</li>
+				<li>Create the list</li>
+				<li>Check things off</li>
+				<li>Throw it away</li>
 			</ul>
-			<p>These already exist everywhere and are built into many calendar and productivity systems.</p>
+			<p>There are already countless apps that handle these well, including many calendar and productivity tools.</p>
+			<p>That is not what zChecklist was primarily built for.</p>
 		</div>
 
 		<div class="list-type">
 			<h2>2. Repeatable Checklists</h2>
-			<p>This is one of the core things zChecklist is built for.</p>
-			<p>These are processes you repeat again and again:</p>
+			<p>Repeatable checklists are at the heart of zChecklist.</p>
+			<p>They are processes you perform again and again, where forgetting one step can create inconvenience, extra work, or a serious problem.</p>
+			<p>Examples include:</p>
 			<ul>
-				<li>packing an RV</li>
-				<li>pre-flight checks</li>
-				<li>deployment steps</li>
-				<li>camping setup</li>
-				<li>server maintenance</li>
-				<li>event preparation</li>
-				<li>monthly closing tasks</li>
-				<li>moving procedures</li>
+				<li>Packing up an RV</li>
+				<li>Setting up a campsite</li>
+				<li>Performing a preflight inspection</li>
+				<li>Preparing for an event</li>
+				<li>Deploying software</li>
+				<li>Maintaining a server</li>
+				<li>Completing month-end bookkeeping</li>
+				<li>Opening or closing a restaurant</li>
+				<li>Preparing a vacation rental for the next guest</li>
+				<li>Following workplace safety procedures</li>
 			</ul>
-			<p>The important thing is confidence:</p>
-			<p class="emphasis">knowing every important step was completed.</p>
-			<p>To the best of my knowledge, this specific style of lightweight repeatable checklist system is surprisingly rare on the internet.</p>
-			<p>So I built the version I always wanted.</p>
+			<p>A restaurant manager, for example, could create separate opening and closing checklists for each shift. Multiple employees could work from the same checklist at the same time and see tasks being completed as their coworkers check them off.</p>
+			<p>The manager could review the checklist from any given day and see which employee completed each task. This provides a clear record of what was done, when it was done, and who was responsible—without relying on handwritten notes, verbal reminders, or assumptions that someone else handled it.</p>
+			<p>The same collaborative approach could be useful anywhere several people share responsibility for a recurring process. Everyone can see what remains to be done, what has already been completed, and who completed it.</p>
+			<p>The goal is not simply to complete tasks.</p>
+			<p class="emphasis">The goal is confidence—knowing that every important step was completed.</p>
+			<p>I wanted a lightweight system that made repeatable processes easy to create, launch, complete, share, and use again. So I built the version I had always wanted.</p>
 		</div>
 
 		<div class="list-type">
-			<h2>3. Daily Habit / Maintenance Lists</h2>
-			<p>Over time, I realized something unexpected:</p>
-			<p class="emphasis">zChecklist also works extremely well for daily routines.</p>
-			<p>For me, that became physical therapy and mobility work — the kind of maintenance you need after spending decades behind keyboards as a developer.</p>
-			<p>There is something satisfying about launching the same list each day and building consistency over time instead of relying on memory or motivation alone.</p>
-			<p>That same idea applies to a lot of daily life:</p>
+			<h2>3. Daily Routines and Responsibilities</h2>
+			<p>Over time, I realized that zChecklist also works extremely well for daily routines.</p>
+			<p>For me, that became physical therapy and mobility work—the kind of maintenance that becomes important after spending decades behind a keyboard as a developer.</p>
+			<p>There is something satisfying about launching the same list each day and steadily building consistency instead of relying on memory or motivation alone.</p>
+			<p>The same approach can help with:</p>
 			<ul>
-				<li>workout routines</li>
-				<li>medication reminders</li>
-				<li>stretching and mobility</li>
-				<li>morning startup routines</li>
-				<li>shutdown routines</li>
-				<li>daily maintenance tasks</li>
-				<li>recurring household responsibilities</li>
+				<li>Workout routines</li>
+				<li>Medication reminders</li>
+				<li>Stretching and mobility</li>
+				<li>Morning startup routines</li>
+				<li>Evening shutdown routines</li>
+				<li>Daily maintenance tasks</li>
+				<li>Cleaning schedules</li>
+				<li>Recurring household responsibilities</li>
 			</ul>
-			<p>At its core, zChecklist is really about repeatability:</p>
-			<p class="emphasis">helping you complete important things consistently without needing to mentally reconstruct the process every time.</p>
+			<p>Parents can also use zChecklist to assign chores and recurring responsibilities to their children. A morning list might include making the bed, feeding a pet, packing a school bag, and putting dishes away.</p>
+			<p>Children can see what needs to be done and check off their tasks as they complete them. Parents can see what has been finished and who completed each task without needing to repeatedly ask whether the chores were done.</p>
 		</div>
 
 		<div class="closing">
-			<p>zChecklist is intentionally simple.</p>
+			<h2>Built for Repeatability</h2>
+			<p>At its core, zChecklist is about helping people complete important things consistently without mentally reconstructing the process every time.</p>
+			<p>Whether one person is following a personal routine or several people are working through a shared process, zChecklist provides a clear view of:</p>
+			<ul>
+				<li>What needs to be done</li>
+				<li>What has already been completed</li>
+				<li>What still remains</li>
+				<li>Who completed each task</li>
+			</ul>
+			<p>It is intentionally simple.</p>
 			<p>It is not trying to become:</p>
 			<ul>
-				<li>a giant enterprise platform</li>
-				<li>a social network</li>
-				<li>an AI productivity ecosystem</li>
-				<li>a surveillance-driven advertising machine</li>
+				<li>A giant enterprise platform</li>
+				<li>A social network</li>
+				<li>An AI productivity ecosystem</li>
+				<li>A surveillance-driven advertising machine</li>
 			</ul>
-			<p>It is just meant to be a practical tool that helps people avoid forgetting important things.</p>
+			<p>It is meant to be a practical tool that helps individuals, families, and small teams avoid forgetting important things.</p>
 			<p class="emphasis">Confidence that nothing was forgotten. That is the whole point.</p>
 		</div>
+
+		} @else {
 
 		@if (versions.length > 0) {
 		<div class="version-section">
@@ -116,7 +148,12 @@
 				</div>
 			}
 		</div>
+		} @else {
+			<p class="no-versions">No version history available yet.</p>
 		}
+
+		}
+
 	</div>
 	}
 </div>

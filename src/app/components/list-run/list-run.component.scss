@@ -31,6 +31,17 @@
 	margin-bottom: 12px;
 }
 
+@media (max-width: 480px) {
+	.back-btn {
+		display: none;
+	}
+
+	.top-bar-right,
+	.top-bar > .confirm-bar {
+		margin-left: auto;
+	}
+}
+
 .complete-all-btn {
 	height: 30px;
 	min-width: 64px;
