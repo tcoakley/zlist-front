@@ -6,11 +6,12 @@ import { SnackbarService } from '../../services/snackbar.service';
 import { UserModel } from '../../../models/user.model';
 import { UserStore } from '../../stores/user/user.store';
 import { environment } from '../../../environments/environment';
+import { GoogleSigninButtonComponent } from '../google-signin-button/google-signin-button.component';
 
 @Component({
 	selector: 'app-signup',
 	standalone: true,
-	imports: [RouterLink, FormsModule, AutofocusDirective],
+	imports: [RouterLink, FormsModule, AutofocusDirective, GoogleSigninButtonComponent],
 	templateUrl: './signup.component.html',
 	styleUrls: ['./signup.component.scss']
 })
@@ -84,6 +85,12 @@ export class SignupComponent implements OnInit, AfterViewInit {
 				});
 			}
 		});
+	}
+
+	onGoogleCredential(credential: string) {
+		// No remember-me checkbox on the signup page, so default to persistent — matches the
+		// one-click convenience Google signup implies.
+		this.userStore.loginWithGoogle(credential, true);
 	}
 
 	formReady() {

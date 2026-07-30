@@ -16,6 +16,23 @@
 	justify-content: center;
 }
 
+.or-divider {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 18px 0;
+	color: $text-muted;
+	font-size: 0.85rem;
+
+	&::before,
+	&::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: $border;
+	}
+}
+
 .password-wrapper {
 	position: relative;
 
