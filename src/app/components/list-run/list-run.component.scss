@@ -391,6 +391,7 @@
 }
 
 .completed-by {
+	position: relative;
 	flex-shrink: 0;
 	align-self: flex-start;
 	margin-top: 5px;
@@ -406,6 +407,29 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	cursor: pointer;
+}
+
+.completed-by-popover {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 10;
+	background: $bg-elevated;
+	border: 1px solid $border-strong;
+	border-radius: 6px;
+	padding: 4px 10px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: $text-primary;
+	white-space: nowrap;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+	animation: completed-by-popover-in 0.12s ease-out;
+}
+
+@keyframes completed-by-popover-in {
+	from { opacity: 0; transform: translateY(-2px); }
+	to { opacity: 1; transform: translateY(0); }
 }
 
 // --- Checkbox images ---

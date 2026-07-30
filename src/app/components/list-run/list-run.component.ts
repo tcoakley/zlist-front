@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, inject, HostListener } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AutofocusDirective } from '../../directives/autofocus.directive';
@@ -58,6 +58,7 @@ export class ListRunComponent implements OnInit, OnDestroy, AfterViewInit {
 	showAddItem = false;
 	newItemName = '';
 	isSavingItem = false;
+	revealedItemId: number | null = null;
 
 	private get sortedItems(): RunItem[] {
 		const byOrder = (a: RunItem, b: RunItem) => a.sortOrder - b.sortOrder;
@@ -208,6 +209,16 @@ export class ListRunComponent implements OnInit, OnDestroy, AfterViewInit {
 	toggleExpand(item: RunItem, event: Event) {
 		event.stopPropagation();
 		item.isExpanded = !item.isExpanded;
+	}
+
+	toggleNameReveal(item: RunItem, event: Event) {
+		event.stopPropagation();
+		this.revealedItemId = this.revealedItemId === item.id ? null : item.id;
+	}
+
+	@HostListener('document:click')
+	closeNameReveal() {
+		this.revealedItemId = null;
 	}
 
 	async toggleItem(item: RunItem) {

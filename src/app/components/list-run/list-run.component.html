@@ -83,7 +83,16 @@
 				</div>
 
 				@if (item.isComplete && item.completedByInitials) {
-					<span class="completed-by" [title]="item.completedByName || item.completedByInitials || ''">{{ item.completedByInitials }}</span>
+					<span
+						class="completed-by"
+						[title]="item.completedByName || item.completedByInitials || ''"
+						(click)="toggleNameReveal(item, $event)"
+					>
+						{{ item.completedByInitials }}
+						@if (revealedItemId === item.id) {
+							<span class="completed-by-popover">{{ item.completedByName || item.completedByInitials }}</span>
+						}
+					</span>
 				}
 
 				<img
