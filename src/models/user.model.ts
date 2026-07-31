@@ -11,5 +11,6 @@ export interface UserModel {
 	isAdmin?: boolean;
 	isHelpEnabled?: boolean;
 	sortCompletedToBottom?: boolean;
+	autofocusEnabled?: boolean;
 	captchaToken?: string;
 }

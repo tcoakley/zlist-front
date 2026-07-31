@@ -307,6 +307,7 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 	}
 
 	private focusDraftItem() {
+		if (this.isMobile && !this.userStore.user()?.autofocusEnabled) return;
 		setTimeout(() => {
 			const inputs = this.itemNameInputs?.toArray();
 			if (inputs?.length) {

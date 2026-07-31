@@ -28,6 +28,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
 	lastName = '';
 	isHelpEnabled = true;
 	sortCompletedToBottom = true;
+	autofocusEnabled = false;
 
 	protected userStore = inject(UserStore);
 	private snackbarService = inject(SnackbarService);
@@ -44,6 +45,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
 				this.lastName = user.lastName;
 				this.isHelpEnabled = user.isHelpEnabled ?? true;
 				this.sortCompletedToBottom = user.sortCompletedToBottom ?? true;
+				this.autofocusEnabled = user.autofocusEnabled ?? false;
 				this.formReady();
 			}
 		});
@@ -80,6 +82,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
 			this.lastName !== this.originalUser.lastName ||
 			this.isHelpEnabled !== (this.originalUser.isHelpEnabled ?? true) ||
 			this.sortCompletedToBottom !== (this.originalUser.sortCompletedToBottom ?? true) ||
+			this.autofocusEnabled !== (this.originalUser.autofocusEnabled ?? false) ||
 			(!!this.password && this.password.trim().length > 0)
 		);
 	}
@@ -98,7 +101,8 @@ export class ProfileComponent implements OnInit, AfterViewInit {
 			firstName: this.firstName,
 			lastName: this.lastName,
 			isHelpEnabled: this.isHelpEnabled,
-			sortCompletedToBottom: this.sortCompletedToBottom
+			sortCompletedToBottom: this.sortCompletedToBottom,
+			autofocusEnabled: this.autofocusEnabled
 		};
 
 		const success = await this.userStore.updateUser(user);

@@ -107,6 +107,22 @@
 			<span>Move checked items to the bottom</span>
 		</label>
 
+		<label class="checkbox-row">
+			<input
+				type="checkbox"
+				class="visually-hidden"
+				name="autofocusEnabled"
+				[(ngModel)]="autofocusEnabled"
+				(change)="formReady()"
+			/>
+			<img class="check-img"
+				[src]="autofocusEnabled ? 'assets/checked.svg' : 'assets/unchecked.svg'"
+				width="22" height="22"
+				alt=""
+			/>
+			<span>Automatically open the keyboard on new fields (mobile)</span>
+		</label>
+
 		<div class="plan-section">
 			<span class="plan-label">Plan</span>
 			<span class="plan-value" [class.premium]="userStore.isPremium()">
