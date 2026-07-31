@@ -4,6 +4,7 @@ export interface ListItem {
 	itemName: string;
 	itemDescription?: string;
 	sortOrder: number;
+	parentId?: number;
 }
 
 export interface ListRunItem {
@@ -13,6 +14,7 @@ export interface ListRunItem {
 	listItemName: string;
 	listItemDescription?: string;
 	sortOrder: number;
+	parentId?: number;
 	completedAt?: string;
 	completedBy?: number;
 	completedByInitials?: string;

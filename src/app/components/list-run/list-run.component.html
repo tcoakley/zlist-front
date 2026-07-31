@@ -65,9 +65,9 @@
 
 				<button
 					class="expand-btn"
-					[class.expanded]="item.isExpanded"
-					[class.has-content]="item.itemDescription?.trim()"
-					[style.visibility]="item.itemDescription?.trim() ? 'visible' : 'hidden'"
+					[class.expanded]="displayExpanded(item)"
+					[class.has-content]="item.itemDescription?.trim() || item.subtasks.length"
+					[style.visibility]="(item.itemDescription?.trim() || item.subtasks.length) ? 'visible' : 'hidden'"
 					(click)="toggleExpand(item, $event)"
 					title="Toggle description"
 				>&#9654;</button>
@@ -77,9 +77,6 @@
 					{{ item.itemName }}
 					@if (item.isOneTime) {<span class="one-time-badge">one-time</span>}
 				</span>
-					<div class="desc-wrapper" [class.expanded]="item.isExpanded">
-						<div class="item-desc">{{ item.itemDescription }}</div>
-					</div>
 				</div>
 
 				@if (item.isComplete && item.completedByInitials) {
@@ -104,6 +101,73 @@
 					alt=""
 				/>
 
+			</div>
+
+			<!-- Full-width sibling of .run-item-row (not nested inside .item-content) so the
+			     description and subtasks can use the whole row's width — they render on their
+			     own lines below the name and don't need to share space with the checkbox/badge
+			     the way the name text does. -->
+			<div class="desc-wrapper" [class.expanded]="displayExpanded(item)">
+				@if (item.itemDescription?.trim()) {
+					<div class="item-desc">{{ item.itemDescription }}</div>
+				}
+
+				@if (item.subtasks.length) {
+					<div class="subtask-list">
+						@for (subtask of item.displaySubtasks; track subtask.id) {
+							<div class="run-item-row subtask-row" [class.complete]="subtask.isComplete" (click)="$event.stopPropagation(); toggleSubtask(subtask, item)">
+
+								<button
+									class="expand-btn"
+									[class.expanded]="subtask.isExpanded"
+									[class.has-content]="subtask.itemDescription?.trim()"
+									[style.visibility]="subtask.itemDescription?.trim() ? 'visible' : 'hidden'"
+									(click)="toggleExpand(subtask, $event)"
+									title="Toggle description"
+								>&#9654;</button>
+
+								<div class="item-content">
+									<span class="item-name">{{ subtask.itemName }}</span>
+								</div>
+
+								@if (subtask.isComplete && subtask.completedByInitials) {
+									<span
+										class="completed-by"
+										[title]="subtask.completedByName || subtask.completedByInitials || ''"
+										(click)="$event.stopPropagation(); toggleNameReveal(subtask, $event)"
+									>
+										{{ subtask.completedByInitials }}
+										@if (revealedItemId === subtask.id) {
+											<span class="completed-by-popover">{{ subtask.completedByName || subtask.completedByInitials }}</span>
+										}
+									</span>
+								}
+
+								<img
+									class="item-checkbox check-img"
+									[src]="subtask.isComplete ? 'assets/checked.svg' : 'assets/unchecked.svg'"
+									[class.toggling]="subtask.isToggling"
+									(click)="$event.stopPropagation(); toggleSubtask(subtask, item)"
+									width="22" height="22"
+									alt=""
+								/>
+
+							</div>
+
+							<div class="desc-wrapper subtask-desc-wrapper" [class.expanded]="subtask.isExpanded">
+								<div class="item-desc">{{ subtask.itemDescription }}</div>
+							</div>
+						}
+					</div>
+				}
+
+				@if (item.confirmingSubtaskCascade) {
+					<div class="confirm-bar subtask-confirm-bar" (click)="$event.stopPropagation()">
+						<span class="confirm-label">Not all subtasks are complete. Mark them as complete to continue?</span>
+						<button class="confirm-yes-btn" (click)="confirmSubtaskCascade(item)">Yes</button>
+						<button class="confirm-no-btn" (click)="cancelSubtaskCascade(item)">No</button>
+					</div>
+				}
 			</div>
 		}
 	</div>

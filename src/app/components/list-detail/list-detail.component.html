@@ -58,61 +58,143 @@
 		<div class="items-section" cdkDropList (cdkDropListDropped)="onDrop($event)">
 
 			@for (item of editableItems; track $index; let idx = $index) {
-				<div class="item-row" cdkDrag [cdkDragDisabled]="!item.itemName.trim()" [class.unsaved]="item.isDirty" (cdkDragStarted)="onDragStart()">
+				<div class="item-group" cdkDrag [cdkDragDisabled]="!item.itemName.trim()" (cdkDragStarted)="onDragStart()">
 
-					<button
-						class="expand-btn"
-						[class.expanded]="item.isExpanded"
-						[class.has-content]="item.itemDescription?.trim()"
-						(click)="toggleExpand(item)"
-						title="Toggle description"
-						tabindex="-1"
-					>&#9654;</button>
+					<div class="item-row" [class.unsaved]="item.isDirty">
 
-					<div class="item-content">
-						<input
-							#itemNameInput
-							class="item-name-input"
-							type="text"
-							[(ngModel)]="item.itemName"
-							(ngModelChange)="onItemNameChange(item, idx)"
-							(keydown.tab)="onItemNameTab($event, idx)"
-							(keydown.enter)="saveAll()"
-							(blur)="onItemBlur(item)"
-							[name]="'item_' + idx"
-							placeholder="New item..."
-							enterkeyhint="next"
-						/>
-						<div class="desc-wrapper" [class.expanded]="item.isExpanded">
-							<textarea
-								class="desc-area"
-								[(ngModel)]="item.itemDescription"
-								(ngModelChange)="onItemDescChange(item)"
+						<button
+							class="expand-btn"
+							[class.expanded]="item.isExpanded"
+							[class.has-content]="item.itemDescription?.trim() || item.subtasks.length"
+							(click)="toggleExpand(item)"
+							title="Toggle description"
+							tabindex="-1"
+						>&#9654;</button>
+
+						<div class="item-content">
+							<input
+								#itemNameInput
+								class="item-name-input"
+								type="text"
+								[(ngModel)]="item.itemName"
+								(ngModelChange)="onItemNameChange(item, idx)"
+								(keydown.tab)="onItemNameTab($event, idx)"
+								(keydown.enter)="saveAll()"
 								(blur)="onItemBlur(item)"
-								[name]="'desc_' + idx"
-								placeholder="Description..."
-								rows="3"
-								tabindex="-1"
-							></textarea>
+								[name]="'item_' + idx"
+								placeholder="New item..."
+								enterkeyhint="next"
+							/>
 						</div>
+
+						<div class="item-actions">
+							@if (item.id > 0) {
+								@if (confirmingDeleteItemId === item.id) {
+									<button class="confirm-yes-btn" (click)="deleteItem(item)" aria-label="Confirm delete">Yes</button>
+									<button class="confirm-no-btn" (click)="cancelDeleteItem()" aria-label="Cancel delete">No</button>
+								} @else {
+									<button class="delete-item-btn" (click)="startDeleteItem(item)" title="Delete item"><img src="assets/icon-trash.svg" alt="" /></button>
+									<span class="action-divider">|</span>
+								}
+							}
+							<span
+								class="drag-handle"
+								cdkDragHandle
+								[style.visibility]="item.itemName.trim() ? 'visible' : 'hidden'"
+								title="Drag to reorder"
+							><img src="assets/icon-drag-handle.svg" alt="" /></span>
+						</div>
+
 					</div>
 
-					<div class="item-actions">
-						@if (item.id > 0) {
-							@if (confirmingDeleteItemId === item.id) {
-								<button class="confirm-yes-btn" (click)="deleteItem(item)" aria-label="Confirm delete">Yes</button>
-								<button class="confirm-no-btn" (click)="cancelDeleteItem()" aria-label="Cancel delete">No</button>
-							} @else {
-								<button class="delete-item-btn" (click)="startDeleteItem(item)" title="Delete item"><img src="assets/icon-trash.svg" alt="" /></button>
-								<span class="action-divider">|</span>
-							}
+					<!-- Full-width sibling of .item-row (not nested inside .item-content) so the
+					     description and subtasks can use the whole row's width — they render on
+					     their own lines below the name and don't need to share space with the
+					     delete/drag icons the way the name input does. -->
+					<div class="desc-wrapper" [class.expanded]="item.isExpanded">
+						<textarea
+							class="desc-area"
+							[(ngModel)]="item.itemDescription"
+							(ngModelChange)="onItemDescChange(item)"
+							(blur)="onItemBlur(item)"
+							[name]="'desc_' + idx"
+							placeholder="Description..."
+							[attr.rows]="isMobile ? 2 : 3"
+							tabindex="-1"
+						></textarea>
+
+						@if (item.subtasks.length === 0 && item.id > 0) {
+							<button class="create-subtasks-btn" (click)="startSubtasks(item)">&#43; Create Subtasks</button>
+						} @else if (item.subtasks.length) {
+							<div class="subtask-list" cdkDropList (cdkDropListDropped)="onSubtaskDrop($event, item)">
+								@for (subtask of item.subtasks; track $index; let subIdx = $index) {
+									<div class="subtask-group" cdkDrag [cdkDragDisabled]="!subtask.itemName.trim()" (cdkDragStarted)="onDragStart()">
+
+										<div class="item-row subtask-row" [class.unsaved]="subtask.isDirty">
+
+											<button
+												class="expand-btn"
+												[class.expanded]="subtask.isExpanded"
+												[class.has-content]="subtask.itemDescription?.trim()"
+												(click)="toggleExpand(subtask)"
+												title="Toggle description"
+												tabindex="-1"
+											>&#9654;</button>
+
+											<div class="item-content">
+												<input
+													#subtaskNameInput
+													[attr.data-parent-id]="item.id"
+													class="item-name-input"
+													type="text"
+													[(ngModel)]="subtask.itemName"
+													(ngModelChange)="onSubtaskNameChange(subtask, item, subIdx)"
+													(keydown.tab)="onSubtaskNameTab($event, item, subIdx)"
+													(keydown.enter)="saveAll(item)"
+													(blur)="onItemBlur(subtask, item)"
+													[name]="'subtask_' + item.id + '_' + subIdx"
+													placeholder="New subtask..."
+													enterkeyhint="next"
+												/>
+											</div>
+
+											<div class="item-actions">
+												@if (subtask.id > 0) {
+													@if (confirmingDeleteItemId === subtask.id) {
+														<button class="confirm-yes-btn" (click)="deleteItem(subtask, item)" aria-label="Confirm delete">Yes</button>
+														<button class="confirm-no-btn" (click)="cancelDeleteItem()" aria-label="Cancel delete">No</button>
+													} @else {
+														<button class="delete-item-btn" (click)="startDeleteItem(subtask)" title="Delete subtask"><img src="assets/icon-trash.svg" alt="" /></button>
+														<span class="action-divider">|</span>
+													}
+												}
+												<span
+													class="drag-handle"
+													cdkDragHandle
+													[style.visibility]="subtask.itemName.trim() ? 'visible' : 'hidden'"
+													title="Drag to reorder"
+												><img src="assets/icon-drag-handle.svg" alt="" /></span>
+											</div>
+
+										</div>
+
+										<div class="desc-wrapper" [class.expanded]="subtask.isExpanded">
+											<textarea
+												class="desc-area"
+												[(ngModel)]="subtask.itemDescription"
+												(ngModelChange)="onItemDescChange(subtask)"
+												(blur)="onItemBlur(subtask, item)"
+												[name]="'subtask_desc_' + item.id + '_' + subIdx"
+												placeholder="Description..."
+												[attr.rows]="isMobile ? 2 : 3"
+												tabindex="-1"
+											></textarea>
+										</div>
+
+									</div>
+								}
+							</div>
 						}
-						<span
-							class="drag-handle"
-							cdkDragHandle
-							[style.visibility]="item.itemName.trim() ? 'visible' : 'hidden'"
-							title="Drag to reorder"
-						><img src="assets/icon-drag-handle.svg" alt="" /></span>
 					</div>
 
 				</div>

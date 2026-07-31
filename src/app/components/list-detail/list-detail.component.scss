@@ -169,9 +169,21 @@
 	gap: 2px;
 }
 
+.item-group {
+	display: flex;
+	flex-direction: column;
+}
+
+.subtask-group {
+	display: flex;
+	flex-direction: column;
+}
+
 .item-row {
 	display: flex;
 	align-items: flex-start;
+	width: 100%;
+	box-sizing: border-box;
 	gap: 4px;
 	padding: 2px 6px;
 	border-radius: 5px;
@@ -181,6 +193,34 @@
 	&.unsaved {
 		border-left-color: $warning;
 		background-color: $warning-bg;
+	}
+}
+
+.subtask-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	box-sizing: border-box;
+	width: 100%;
+	margin-top: 6px;
+	padding-left: 10px;
+	border-left: 2px solid $border-subtle;
+}
+
+.create-subtasks-btn {
+	background: transparent;
+	border: 1px dashed $border-strong;
+	color: $text-muted;
+	font-size: 0.8rem;
+	padding: 4px 10px;
+	border-radius: 4px;
+	cursor: pointer;
+	margin: 6px 0 4px;
+
+	&:hover {
+		color: $text-primary;
+		border-color: $text-muted;
+		opacity: 1;
 	}
 }
 
@@ -242,9 +282,20 @@
 	max-height: 0;
 	overflow: hidden;
 	transition: max-height 0.25s ease;
+	box-sizing: border-box;
+	width: 100%;
+	// Was previously nested inside .item-content, which is narrowed by sharing its row with
+	// the delete/drag icons — that also silently capped how much width the description and
+	// subtasks could use, even though they render on their own separate lines below the name
+	// row and don't need to leave room for those icons. Now a full-width sibling of .item-row;
+	// this left padding replaces that old nesting as what aligns it under the item name
+	// (roughly expand-btn width + row gap + row padding).
+	padding-left: 30px;
 
+	// Large enough to also fit a description plus several subtask rows now rendered
+	// in this same region — a fixed small cap here would clip them.
 	&.expanded {
-		max-height: 120px;
+		max-height: 600px;
 	}
 }
 
@@ -361,6 +412,7 @@
 		transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
 	}
 
+	.cdk-drop-list-dragging .item-group:not(.cdk-drag-placeholder),
 	.cdk-drop-list-dragging .item-row:not(.cdk-drag-placeholder) {
 		transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
 	}

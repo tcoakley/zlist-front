@@ -17,6 +17,8 @@ interface EditableItem {
 	itemName: string;
 	itemDescription: string | undefined;
 	sortOrder: number;
+	parentId: number | null;
+	subtasks: EditableItem[];
 	isDirty: boolean;
 	isExpanded: boolean;
 	isSaving: boolean;
@@ -41,6 +43,7 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 	private subscriptionService = inject(SubscriptionService);
 
 	@ViewChildren('itemNameInput') itemNameInputs!: QueryList<ElementRef<HTMLInputElement>>;
+	@ViewChildren('subtaskNameInput') subtaskNameInputs!: QueryList<ElementRef<HTMLInputElement>>;
 
 	readonly isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
@@ -93,12 +96,16 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 		return this.nameDirty || this.descDirty;
 	}
 
+	private get allItemsFlat(): EditableItem[] {
+		return this.editableItems.flatMap(i => [i, ...i.subtasks]);
+	}
+
 	get hasDirty(): boolean {
-		return this.headerDirty || this.editableItems.some(i => i.isDirty && i.itemName.trim().length > 0);
+		return this.headerDirty || this.allItemsFlat.some(i => i.isDirty && i.itemName.trim().length > 0);
 	}
 
 	get isSavingAny(): boolean {
-		return this.isSavingHeader || this.editableItems.some(i => i.isSaving);
+		return this.isSavingHeader || this.allItemsFlat.some(i => i.isSaving);
 	}
 
 	get saveDisabled(): boolean {
@@ -123,7 +130,7 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 		if (cached?.items?.length) {
 			this.loading = false;
 			this.titleService.setTitle(cached.listName);
-			this.editableItems = cached.items.map(i => this.toEditable(i)).concat([this.createDraft()]);
+			this.editableItems = this.buildEditableTree(cached.items);
 		}
 
 		if (!this.listStore.lists().length) {
@@ -147,7 +154,7 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this.titleService.setTitle(list.listName);
-		this.editableItems = list.items.map(i => this.toEditable(i)).concat([this.createDraft()]);
+		this.editableItems = this.buildEditableTree(list.items);
 		this.loading = false;
 		this.focusDraftItem();
 		this.loadMembers();
@@ -316,6 +323,16 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	private focusSubtaskDraft(parent: EditableItem) {
+		if (this.isMobile && !this.userStore.user()?.autofocusEnabled) return;
+		setTimeout(() => {
+			const inputs = this.subtaskNameInputs?.toArray().filter(el => el.nativeElement.dataset['parentId'] === String(parent.id));
+			if (inputs?.length) {
+				inputs[inputs.length - 1].nativeElement.focus();
+			}
+		});
+	}
+
 	private toEditable(item: ListItem): EditableItem {
 		return {
 			id: item.id,
@@ -323,14 +340,51 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 			itemName: item.itemName,
 			itemDescription: item.itemDescription,
 			sortOrder: item.sortOrder,
+			parentId: item.parentId ?? null,
+			subtasks: [],
 			isDirty: false,
 			isExpanded: false,
 			isSaving: false,
 		};
 	}
 
-	private createDraft(): EditableItem {
-		return { id: 0, listId: this.listId, itemName: '', itemDescription: undefined, sortOrder: 0, isDirty: false, isExpanded: false, isSaving: false };
+	private createDraft(parentId: number | null = null): EditableItem {
+		return {
+			id: 0, listId: this.listId, itemName: '', itemDescription: undefined, sortOrder: 0,
+			parentId, subtasks: [], isDirty: false, isExpanded: false, isSaving: false,
+		};
+	}
+
+	// Groups the flat wire array into a root-with-nested-subtasks tree. One level of nesting
+	// only (server-enforced) — a subtask never gets its own subtasks array populated. A parent's
+	// subtasks stay empty (not even a trailing draft) until "+ Create Subtasks" is clicked, so
+	// the button shows exactly when there are zero subtasks.
+	private buildEditableTree(items: ListItem[]): EditableItem[] {
+		const byParent = new Map<number, ListItem[]>();
+		const roots: ListItem[] = [];
+		for (const i of items) {
+			if (i.parentId) {
+				const siblings = byParent.get(i.parentId);
+				if (siblings) siblings.push(i);
+				else byParent.set(i.parentId, [i]);
+			} else {
+				roots.push(i);
+			}
+		}
+
+		const editableRoots = roots.map(r => {
+			const editable = this.toEditable(r);
+			const kids = (byParent.get(r.id) ?? [])
+				.sort((a, b) => a.sortOrder - b.sortOrder)
+				.map(s => this.toEditable(s));
+			editable.subtasks = kids.length ? [...kids, this.createDraft(r.id)] : [];
+			// Items with existing subtasks default to expanded on load, unlike a plain
+			// description — still manually collapsible/re-expandable afterward via the arrow.
+			if (kids.length) editable.isExpanded = true;
+			return editable;
+		});
+
+		return [...editableRoots, this.createDraft()];
 	}
 
 	async launchList() {
@@ -397,6 +451,22 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 		this.editableItems = [...this.editableItems];
 	}
 
+	// Mirrors onDrop exactly, scoped to one parent's subtasks. The nested cdkDropList this is
+	// bound to is intentionally NOT connected to the root list or any other parent's subtask
+	// list, so CDK itself enforces "reorder siblings only" — no manual guard needed here.
+	onSubtaskDrop(event: CdkDragDrop<EditableItem[]>, parent: EditableItem) {
+		if (event.previousIndex === event.currentIndex) return;
+		const draftIndex = parent.subtasks.length - 1;
+		const targetIndex = Math.min(event.currentIndex, draftIndex - 1);
+		if (event.previousIndex === targetIndex) return;
+		moveItemInArray(parent.subtasks, event.previousIndex, targetIndex);
+		parent.subtasks.filter(i => i.itemName.trim()).forEach((s, i) => {
+			s.sortOrder = i + 1;
+			s.isDirty = true;
+		});
+		parent.subtasks = [...parent.subtasks];
+	}
+
 	// --- Item editing ---
 
 	onItemNameTab(event: Event, index: number) {
@@ -417,13 +487,39 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	// Subtask entry mirrors the master item list exactly: typing in the last blank subtask row
+	// auto-appends the next one, Tab advances focus to it, Enter saves everything (unchanged,
+	// still bound to saveAll() in the template) — scoped to just this parent's siblings.
+	startSubtasks(item: EditableItem) {
+		item.subtasks = [this.createDraft(item.id)];
+		this.focusSubtaskDraft(item);
+	}
+
+	onSubtaskNameTab(event: Event, parent: EditableItem, index: number) {
+		event.preventDefault();
+		setTimeout(() => {
+			const inputs = this.subtaskNameInputs.toArray().filter(el => el.nativeElement.dataset['parentId'] === String(parent.id));
+			const next = inputs[index + 1];
+			if (next) {
+				next.nativeElement.focus();
+			}
+		});
+	}
+
+	onSubtaskNameChange(subtask: EditableItem, parent: EditableItem, index: number) {
+		subtask.isDirty = true;
+		if (index === parent.subtasks.length - 1 && subtask.itemName.trim()) {
+			parent.subtasks = [...parent.subtasks, this.createDraft(parent.id)];
+		}
+	}
+
 	onItemDescChange(item: EditableItem) {
 		item.isDirty = true;
 	}
 
-	async onItemBlur(item: EditableItem) {
+	async onItemBlur(item: EditableItem, parent?: EditableItem) {
 		if (this.isMobile && item.isDirty && item.itemName.trim()) {
-			await this.saveItem(item);
+			await this.saveItem(item, parent);
 		}
 	}
 
@@ -437,32 +533,53 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 		item.isExpanded = !item.isExpanded;
 	}
 
-	async saveAll() {
+	// `subtaskParent` is passed when Enter was pressed inside a subtask row, so focus returns
+	// to that parent's own trailing blank draft afterward instead of jumping to the root list's.
+	async saveAll(subtaskParent?: EditableItem) {
 		if (this.headerDirty) {
 			const ok = await this.saveHeader();
 			if (!ok) return;
 		}
 
-		const dirty = this.editableItems.filter(i => i.isDirty && i.itemName.trim());
-		for (const item of dirty) {
+		const dirtyRoots = this.editableItems.filter(i => i.isDirty && i.itemName.trim());
+		for (const item of dirtyRoots) {
 			await this.saveItem(item);
-			if (this.listStore.error()) break;
+			if (this.listStore.error()) { this.focusAfterSave(subtaskParent); return; }
 		}
-		this.focusDraftItem();
+
+		for (const parent of this.editableItems) {
+			const dirtySubtasks = parent.subtasks.filter(s => s.isDirty && s.itemName.trim());
+			for (const sub of dirtySubtasks) {
+				await this.saveItem(sub, parent);
+				if (this.listStore.error()) { this.focusAfterSave(subtaskParent); return; }
+			}
+		}
+
+		this.focusAfterSave(subtaskParent);
 	}
 
-	async saveItem(item: EditableItem) {
+	private focusAfterSave(subtaskParent?: EditableItem) {
+		if (subtaskParent) {
+			this.focusSubtaskDraft(subtaskParent);
+		} else {
+			this.focusDraftItem();
+		}
+	}
+
+	async saveItem(item: EditableItem, parent?: EditableItem) {
 		if (!item.itemName.trim() || item.isSaving) return;
 		item.isSaving = true;
 
 		if (item.id === 0) {
-			const savedCount = this.editableItems.filter(i => i.id > 0).length;
+			const siblings = parent ? parent.subtasks : this.editableItems;
+			const savedCount = siblings.filter(i => i.id > 0).length;
 			const newItem = await this.listStore.addListItem({
 				id: 0,
 				listId: this.listId,
 				itemName: item.itemName.trim(),
 				itemDescription: item.itemDescription?.trim() || undefined,
 				sortOrder: savedCount + 1,
+				parentId: parent ? parent.id : undefined,
 			});
 			if (newItem) {
 				item.id = newItem.id;
@@ -478,6 +595,7 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 				itemName: item.itemName.trim(),
 				itemDescription: item.itemDescription?.trim() || undefined,
 				sortOrder: item.sortOrder,
+				parentId: parent ? parent.id : undefined,
 			});
 			if (ok) {
 				item.isDirty = false;
@@ -497,13 +615,17 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 		this.confirmingDeleteItemId = null;
 	}
 
-	async deleteItem(item: EditableItem) {
+	async deleteItem(item: EditableItem, parent?: EditableItem) {
 		this.confirmingDeleteItemId = null;
 		await this.listStore.deleteListItem(item.id);
 		if (this.listStore.error()) {
 			this.snackbarService.showMessage(this.listStore.error(), 'error');
 			return;
 		}
-		this.editableItems = this.editableItems.filter(i => i !== item);
+		if (parent) {
+			parent.subtasks = parent.subtasks.filter(i => i !== item);
+		} else {
+			this.editableItems = this.editableItems.filter(i => i !== item);
+		}
 	}
 }
