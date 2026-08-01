@@ -571,14 +571,17 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 		item.isSaving = true;
 
 		if (item.id === 0) {
+			// Matches the index-among-named-siblings formula onDrop/onSubtaskDrop use, so a
+			// pre-save drag reorder is reflected here instead of being overwritten by a stale count.
 			const siblings = parent ? parent.subtasks : this.editableItems;
-			const savedCount = siblings.filter(i => i.id > 0).length;
+			const namedSiblings = siblings.filter(i => i.itemName.trim());
+			const sortOrder = namedSiblings.indexOf(item) + 1;
 			const newItem = await this.listStore.addListItem({
 				id: 0,
 				listId: this.listId,
 				itemName: item.itemName.trim(),
 				itemDescription: item.itemDescription?.trim() || undefined,
-				sortOrder: savedCount + 1,
+				sortOrder,
 				parentId: parent ? parent.id : undefined,
 			});
 			if (newItem) {
