@@ -199,8 +199,9 @@ mat-dialog-actions {
 	margin: 10px 14px;
 	padding: 12px 14px;
 	border-radius: 6px;
-	background: $bg-surface;
-	border-left: 3px solid $border-strong;
+	background: transparent;
+	border: 1px solid $dialog-border;
+	border-left: 3px solid $dialog-border;
 
 	&.premium {
 		border-left-color: $primary;
@@ -218,13 +219,13 @@ mat-dialog-actions {
 .pricing-tier-name {
 	font-size: 0.9rem;
 	font-weight: 700;
-	color: $text-primary;
+	color: $dialog-text;
 }
 
 .pricing-price {
 	font-size: 0.85rem;
 	font-weight: 700;
-	color: $text-muted;
+	color: $dialog-text;
 }
 
 .premium .pricing-price {

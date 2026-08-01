@@ -215,6 +215,8 @@
 .modal-item-row {
 	display: flex;
 	align-items: center;
+	width: 100%;
+	box-sizing: border-box;
 	gap: 8px;
 	padding: 6px 16px;
 
@@ -228,6 +230,20 @@
 .modal-item-content {
 	flex: 1;
 	min-width: 0;
+}
+
+.modal-subtask-list {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: calc(100% - 50px);
+	margin: 0 16px 4px 34px;
+	padding-left: 10px;
+	border-left: 2px solid $border-subtle;
+}
+
+.modal-subtask-row {
+	padding: 4px 0;
 }
 
 .modal-item-name {
@@ -252,6 +268,7 @@
 }
 
 .completed-by {
+	position: relative;
 	flex-shrink: 0;
 	font-size: 0.65rem;
 	font-weight: 700;
@@ -264,6 +281,29 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	cursor: pointer;
+}
+
+.completed-by-popover {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 10;
+	background: $bg-elevated;
+	border: 1px solid $border-strong;
+	border-radius: 6px;
+	padding: 4px 10px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: $text-primary;
+	white-space: nowrap;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+	animation: completed-by-popover-in 0.12s ease-out;
+}
+
+@keyframes completed-by-popover-in {
+	from { opacity: 0; transform: translateY(-2px); }
+	to { opacity: 1; transform: translateY(0); }
 }
 
 .check-img {

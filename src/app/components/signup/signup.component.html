@@ -1,6 +1,11 @@
 <div class="form" style="opacity: 0">
 	@if (!loading) {
 	<h2>Sign Up</h2>
+
+	<app-google-signin-button (credential)="onGoogleCredential($event)"></app-google-signin-button>
+
+	<div class="or-divider"><span>or</span></div>
+
 	<form aria-labelledby="signup-heading" autocomplete="off">
 		<fieldset>
 			<legend>Email</legend>

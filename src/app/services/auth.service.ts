@@ -12,9 +12,20 @@ export class AuthService {
 		return this.http.post<{ token: string; user: UserModel }>('/api/login', { email, password, rememberMe });
 	}
 
+	loginWithGoogle(credential: string): Observable<{ token: string; user: UserModel }> {
+		return this.http.post<{ token: string; user: UserModel }>('/api/login/google', { credential });
+	}
+
 	loginWithToken(token: string): Observable<UserModel> {
 		this.setToken(token);
 		return this.http.get<UserModel>('/api/users/GetUserProfile');
+	}
+
+	// Revokes the refresh token server-side and clears its cookie — without this, the refresh
+	// cookie stays valid and a later tryRestoreSession() (e.g. a hard refresh) silently logs
+	// the "logged out" user back in.
+	logoutServer(): Observable<void> {
+		return this.http.post<void>('/api/login/logout', {});
 	}
 
 	logout(): void {

@@ -44,7 +44,7 @@
 
 @if (modalRun) {
 	<div class="modal-overlay" (click)="closeModal()">
-		<div class="modal-card" (click)="$event.stopPropagation()">
+		<div class="modal-card" (click)="$event.stopPropagation(); closeNameReveal()">
 			<div class="modal-header">
 				<span class="modal-title">{{ formatDateTime(modalRun.createdAt) }}</span>
 				<button class="modal-close-btn" (click)="closeModal()">&#10005;</button>
@@ -62,7 +62,16 @@
 						</span>
 							</div>
 							@if (item.isComplete && item.completedByInitials) {
-								<span class="completed-by" title="Checked by {{ item.completedByInitials }}">{{ item.completedByInitials }}</span>
+								<span
+									class="completed-by"
+									[title]="item.completedByName || item.completedByInitials || ''"
+									(click)="toggleNameReveal(item, $event)"
+								>
+									{{ item.completedByInitials }}
+									@if (revealedItemId === item.id) {
+										<span class="completed-by-popover">{{ item.completedByName || item.completedByInitials }}</span>
+									}
+								</span>
 							}
 							<img
 								class="check-img"
@@ -71,6 +80,36 @@
 								alt=""
 							/>
 						</div>
+
+						@if (item.subtasks.length) {
+							<div class="modal-subtask-list">
+								@for (subtask of sortedSubtasksFor(item); track subtask.id) {
+									<div class="modal-item-row modal-subtask-row" [class.complete]="subtask.isComplete">
+										<div class="modal-item-content">
+											<span class="modal-item-name">{{ subtask.itemName }}</span>
+										</div>
+										@if (subtask.isComplete && subtask.completedByInitials) {
+											<span
+												class="completed-by"
+												[title]="subtask.completedByName || subtask.completedByInitials || ''"
+												(click)="toggleNameReveal(subtask, $event)"
+											>
+												{{ subtask.completedByInitials }}
+												@if (revealedItemId === subtask.id) {
+													<span class="completed-by-popover">{{ subtask.completedByName || subtask.completedByInitials }}</span>
+												}
+											</span>
+										}
+										<img
+											class="check-img"
+											[src]="subtask.isComplete ? 'assets/checked.svg' : 'assets/unchecked.svg'"
+											width="22" height="22"
+											alt=""
+										/>
+									</div>
+								}
+							</div>
+						}
 					}
 				</div>
 			}

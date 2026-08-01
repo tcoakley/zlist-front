@@ -4,7 +4,7 @@ import { ListStore } from '../../stores/list/list.store';
 import { UserStore } from '../../stores/user/user.store';
 import { TitleService } from '../../services/title.service';
 import { SnackbarService } from '../../services/snackbar.service';
-import { RunHistorySummary } from '../../../models/list.model';
+import { RunHistorySummary, ListRunItem } from '../../../models/list.model';
 
 interface ModalItem {
 	id: number;
@@ -14,6 +14,9 @@ interface ModalItem {
 	isComplete: boolean;
 	isOneTime: boolean;
 	completedByInitials?: string;
+	completedByName?: string;
+	parentId?: number;
+	subtasks: ModalItem[];
 }
 
 @Component({
@@ -42,6 +45,7 @@ export class ListHistoryComponent implements OnInit, AfterViewInit {
 	modalRun: RunHistorySummary | null = null;
 	modalItems: ModalItem[] = [];
 	modalLoading = false;
+	revealedItemId: number | null = null;
 
 	ngAfterViewInit(): void {
 		setTimeout(() => this.viewReady = true, 100);
@@ -95,20 +99,69 @@ export class ListHistoryComponent implements OnInit, AfterViewInit {
 		return [...this.modalItems].sort(byOrder);
 	}
 
+	sortedSubtasksFor(parent: ModalItem): ModalItem[] {
+		const byOrder = (a: ModalItem, b: ModalItem) => a.sortOrder - b.sortOrder;
+		if (this.userStore.user()?.sortCompletedToBottom ?? true) {
+			const incomplete = parent.subtasks.filter(i => !i.isComplete).sort(byOrder);
+			const complete = parent.subtasks.filter(i => i.isComplete).sort(byOrder);
+			return [...incomplete, ...complete];
+		}
+		return [...parent.subtasks].sort(byOrder);
+	}
+
+	private toModalItem(i: ListRunItem): ModalItem {
+		return {
+			id: i.id,
+			itemName: i.listItemName,
+			itemDescription: i.listItemDescription,
+			sortOrder: i.sortOrder,
+			isComplete: !!i.completedAt,
+			isOneTime: !i.listItemId,
+			completedByInitials: i.completedByInitials,
+			completedByName: i.completedByName,
+			parentId: i.parentId,
+			subtasks: [],
+		};
+	}
+
+	private buildModalTree(items: ListRunItem[]): ModalItem[] {
+		const byParent = new Map<number, ListRunItem[]>();
+		const roots: ListRunItem[] = [];
+		for (const i of items) {
+			if (i.parentId) {
+				const siblings = byParent.get(i.parentId);
+				if (siblings) siblings.push(i);
+				else byParent.set(i.parentId, [i]);
+			} else {
+				roots.push(i);
+			}
+		}
+		return roots.map(r => {
+			const root = this.toModalItem(r);
+			root.subtasks = (byParent.get(r.id) ?? [])
+				.sort((a, b) => a.sortOrder - b.sortOrder)
+				.map(s => this.toModalItem(s));
+			return root;
+		});
+	}
+
+	toggleNameReveal(item: ModalItem, event: Event) {
+		event.stopPropagation();
+		this.revealedItemId = this.revealedItemId === item.id ? null : item.id;
+	}
+
+	@HostListener('document:click')
+	closeNameReveal() {
+		this.revealedItemId = null;
+	}
+
 	async openView(run: RunHistorySummary) {
 		this.modalRun = run;
 		this.modalLoading = true;
+		this.revealedItemId = null;
 		const fullRun = await this.listStore.loadListRun(this.listId, run.id);
 		if (fullRun) {
-			this.modalItems = fullRun.items.map(i => ({
-				id: i.id,
-				itemName: i.listItemName,
-				itemDescription: i.listItemDescription,
-				sortOrder: i.sortOrder,
-				isComplete: !!i.completedAt,
-				isOneTime: !i.listItemId,
-				completedByInitials: i.completedByInitials,
-			}));
+			this.modalItems = this.buildModalTree(fullRun.items);
 		} else {
 			this.snackbarService.showMessage(this.listStore.error(), 'error');
 			this.modalRun = null;
@@ -120,6 +173,7 @@ export class ListHistoryComponent implements OnInit, AfterViewInit {
 	closeModal() {
 		this.modalRun = null;
 		this.modalItems = [];
+		this.revealedItemId = null;
 	}
 
 	startDeleteRun(run: RunHistorySummary, event: Event) {

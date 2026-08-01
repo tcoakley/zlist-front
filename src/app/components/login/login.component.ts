@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { AutofocusDirective } from '../../directives/autofocus.directive';
 import { SnackbarService } from '../../services/snackbar.service';
 import { UserStore } from '../../stores/user/user.store';
+import { GoogleSigninButtonComponent } from '../google-signin-button/google-signin-button.component';
 
 @Component({
 	selector: 'app-login',
 	standalone: true,
-	imports: [FormsModule, AutofocusDirective, RouterLink],
+	imports: [FormsModule, AutofocusDirective, RouterLink, GoogleSigninButtonComponent],
 	templateUrl: './login.component.html',
 	styleUrls: ['./login.component.scss'],
 })
@@ -55,5 +56,9 @@ export class LoginComponent implements AfterViewInit {
 
 	login() {
 		this.userStore.login(this.email, this.password, this.rememberMe);
+	}
+
+	onGoogleCredential(credential: string) {
+		this.userStore.loginWithGoogle(credential, this.rememberMe);
 	}
 }
