@@ -2,7 +2,7 @@
 	@if (!loading) {
 	<h2>Sign Up</h2>
 
-	<app-google-signin-button (credential)="onGoogleCredential($event)"></app-google-signin-button>
+	<app-google-signin-button text="signup_with" (credential)="onGoogleCredential($event)"></app-google-signin-button>
 
 	<div class="or-divider"><span>or</span></div>
 

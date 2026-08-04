@@ -490,7 +490,16 @@ export class ListDetailComponent implements OnInit, OnDestroy {
 	// Subtask entry mirrors the master item list exactly: typing in the last blank subtask row
 	// auto-appends the next one, Tab advances focus to it, Enter saves everything (unchanged,
 	// still bound to saveAll() in the template) — scoped to just this parent's siblings.
-	startSubtasks(item: EditableItem) {
+	// The parent no longer needs to be saved before this is clickable — if it's still a draft
+	// (id === 0), it's saved as part of this same flow before the subtask draft is opened.
+	async startSubtasks(item: EditableItem) {
+		if (item.id === 0) {
+			await this.saveItem(item);
+			if (item.id === 0) {
+				this.snackbarService.showMessage(this.listStore.error(), 'error');
+				return;
+			}
+		}
 		item.subtasks = [this.createDraft(item.id)];
 		this.focusSubtaskDraft(item);
 	}

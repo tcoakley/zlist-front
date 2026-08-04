@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Output, ViewChild, AfterViewInit, OnDestroy, NgZone, inject, HostListener } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, AfterViewInit, OnDestroy, NgZone, inject, HostListener } from '@angular/core';
 import { environment } from '../../../environments/environment';
 
 declare const google: any;
@@ -12,6 +12,8 @@ declare const google: any;
 	styles: `:host { display: block; width: 100%; overflow: hidden; }`,
 })
 export class GoogleSigninButtonComponent implements AfterViewInit, OnDestroy {
+	// GIS-supported values: 'signin_with' | 'signup_with' | 'continue_with' | 'signin'
+	@Input() text: 'signin_with' | 'signup_with' | 'continue_with' | 'signin' = 'signin_with';
 	@Output() credential = new EventEmitter<string>();
 	@ViewChild('container', { static: true }) container!: ElementRef<HTMLDivElement>;
 
@@ -69,6 +71,7 @@ export class GoogleSigninButtonComponent implements AfterViewInit, OnDestroy {
 			theme: 'outline',
 			size: 'large',
 			width,
+			text: this.text,
 		});
 	}
 }

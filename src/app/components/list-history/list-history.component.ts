@@ -5,6 +5,7 @@ import { UserStore } from '../../stores/user/user.store';
 import { TitleService } from '../../services/title.service';
 import { SnackbarService } from '../../services/snackbar.service';
 import { RunHistorySummary, ListRunItem } from '../../../models/list.model';
+import { getCompletedByColorMap } from '../../utils/completed-by-colors';
 
 interface ModalItem {
 	id: number;
@@ -97,6 +98,18 @@ export class ListHistoryComponent implements OnInit, AfterViewInit {
 			return [...incomplete, ...complete];
 		}
 		return [...this.modalItems].sort(byOrder);
+	}
+
+	private get allModalItemsFlat(): ModalItem[] {
+		return this.modalItems.flatMap(i => [i, ...i.subtasks]);
+	}
+
+	get completedByColorMap(): Map<string, string> {
+		return getCompletedByColorMap(this.allModalItemsFlat);
+	}
+
+	colorFor(item: ModalItem): string | null {
+		return item.completedByName ? this.completedByColorMap.get(item.completedByName) ?? null : null;
 	}
 
 	sortedSubtasksFor(parent: ModalItem): ModalItem[] {
