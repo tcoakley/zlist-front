@@ -95,6 +95,13 @@
 		with real-time collaboration built in.
 	</p>
 
+	<div class="secondary-actions">
+		<button class="watch-demo-btn" type="button" (click)="openDemoModal()">
+			<span class="play-icon">&#9654;</span> Watch Demo
+		</button>
+		<a class="watch-demo-btn" routerLink="/about">About</a>
+	</div>
+
 	<div class="use-cases">
 		<div class="use-case-group">
 			<h2>Built for process, not one-offs</h2>
@@ -121,6 +128,26 @@
 	<p class="emphasis">Confidence that nothing was forgotten. That&rsquo;s the whole point.</p>
 </div>
 
-<p class="copyright">&copy; {{ currentYear }} zChecklist. All rights reserved. &middot; <a routerLink="/about">About</a></p>
+<p class="copyright">&copy; {{ currentYear }} zChecklist. All rights reserved.</p>
+
+@if (showDemoModal) {
+	<div class="modal-overlay" (click)="closeDemoModal()">
+		<div class="modal-card demo-modal-card" role="dialog" aria-modal="true" aria-label="Demo video" (click)="$event.stopPropagation()">
+			<div class="modal-header">
+				<span class="modal-title">Demo</span>
+				<button class="modal-close-btn" aria-label="Close" (click)="closeDemoModal()">&#10005;</button>
+			</div>
+			<div class="demo-video-wrapper">
+				<iframe
+					[src]="demoVideoUrl"
+					title="zChecklist demo video"
+					frameborder="0"
+					allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+					allowfullscreen
+				></iframe>
+			</div>
+		</div>
+	</div>
+}
 
 }
