@@ -33,7 +33,7 @@ export class LoginComponent implements AfterViewInit {
 	// the visitor actually opens the modal. The iframe itself is only mounted while the modal is
 	// open (see template) — that's what actually stops playback on close, not this URL.
 	protected readonly demoVideoUrl: SafeResourceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-		'https://www.youtube-nocookie.com/embed/-YPPuLAa83w?autoplay=1&rel=0'
+		'https://www.youtube-nocookie.com/embed/8935vhaIswc?autoplay=1&rel=0'
 	);
 	protected showDemoModal = false;
 
