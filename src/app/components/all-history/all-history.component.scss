@@ -1,0 +1,224 @@
+@use 'variables' as *;
+
+:host {
+	display: block;
+	width: 100%;
+	max-width: 640px;
+	margin: 0 auto;
+}
+
+.history-container {
+	animation: page-fade-in 0.25s ease-out 0.1s both;
+	display: flex;
+	flex-direction: column;
+}
+
+// --- Top bar ---
+
+.top-bar {
+	display: flex;
+	align-items: center;
+	margin-bottom: 16px;
+}
+
+.page-title {
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: $text-primary;
+	margin: 0 0 20px;
+}
+
+// --- Status ---
+
+.status-msg {
+	color: $text-faint;
+	font-size: 0.9rem;
+	text-align: center;
+	margin-top: 24px;
+}
+
+// --- Calendar month ---
+
+// A single traditional 7-column calendar grid, ~280px wide (7 × 36px cells) — always fits
+// comfortably regardless of screen width. Navigated month-by-month or year-by-year rather than
+// stacking every month on the page.
+.calendar-month {
+	margin-bottom: 28px;
+}
+
+.calendar-nav {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	margin-bottom: 14px;
+}
+
+.nav-btn {
+	background: transparent;
+	border: none;
+	color: $text-muted;
+	font-size: 1rem;
+	padding: 4px 8px;
+	cursor: pointer;
+	border-radius: 4px;
+
+	&:hover:not(:disabled) {
+		color: $primary;
+		opacity: 1;
+	}
+
+	&:disabled {
+		color: $border-strong;
+		cursor: default;
+	}
+}
+
+.calendar-month-label {
+	font-weight: 700;
+	color: $text-primary;
+	font-size: 0.95rem;
+	min-width: 150px;
+	text-align: center;
+}
+
+.calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 36px);
+	justify-content: center;
+	gap: 4px;
+}
+
+.calendar-weekday {
+	text-align: center;
+	font-size: 0.7rem;
+	color: $text-faint;
+	padding-bottom: 4px;
+}
+
+.calendar-day {
+	width: 36px;
+	height: 36px;
+	border-radius: 6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.78rem;
+	color: $text-muted;
+	background: $bg-surface;
+	border: 1px solid $border-subtle;
+	cursor: default;
+
+	&.empty {
+		background: transparent;
+		border: none;
+	}
+
+	&.has-runs {
+		cursor: pointer;
+		color: $text-primary;
+		font-weight: 600;
+	}
+
+	&.level-1 {
+		background: rgba($primary, 0.3);
+		border-color: transparent;
+	}
+
+	&.level-2 {
+		background: rgba($primary, 0.6);
+		border-color: transparent;
+	}
+
+	&.level-3 {
+		background: $primary;
+		border-color: transparent;
+		color: $bg-page;
+	}
+}
+
+// --- Day feed ---
+
+.day-feed {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.day-group {
+	padding: 6px 8px;
+	border-radius: 8px;
+	transition: background 0.4s ease;
+
+	&.highlighted {
+		background: rgba($primary, 0.1);
+	}
+}
+
+.day-header {
+	font-weight: 600;
+	color: $text-primary;
+	font-size: 0.9rem;
+	margin-bottom: 8px;
+}
+
+.history-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.history-row {
+	background: $bg-surface;
+	border: 1px solid $border;
+	border-radius: 5px;
+	padding: 10px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.run-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	font-size: 0.85rem;
+}
+
+.run-list-name {
+	color: $text-primary;
+	font-weight: 600;
+}
+
+.run-started {
+	color: $text-muted;
+	font-size: 0.78rem;
+}
+
+.run-summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.run-count {
+	font-size: 0.8rem;
+	color: $text-muted;
+}
+
+.view-btn {
+	background: transparent;
+	border: none;
+	color: $primary;
+	font-size: 0.8rem;
+	padding: 0;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+		opacity: 1;
+	}
+}

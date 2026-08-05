@@ -82,6 +82,8 @@
 				@if (item.isComplete && item.completedByInitials) {
 					<span
 						class="completed-by"
+						[style.border-color]="colorFor(item)"
+						[style.color]="colorFor(item)"
 						[title]="item.completedByName || item.completedByInitials || ''"
 						(click)="toggleNameReveal(item, $event)"
 					>
@@ -133,6 +135,8 @@
 								@if (subtask.isComplete && subtask.completedByInitials) {
 									<span
 										class="completed-by"
+										[style.border-color]="colorFor(subtask)"
+										[style.color]="colorFor(subtask)"
 										[title]="subtask.completedByName || subtask.completedByInitials || ''"
 										(click)="$event.stopPropagation(); toggleNameReveal(subtask, $event)"
 									>

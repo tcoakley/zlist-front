@@ -8,6 +8,7 @@ import { TitleService } from '../../services/title.service';
 import { SnackbarService } from '../../services/snackbar.service';
 import { RunHubService } from '../../services/run-hub.service';
 import { ListRunItem } from '../../../models/list.model';
+import { getCompletedByColorMap } from '../../utils/completed-by-colors';
 
 interface RunItem {
 	id: number;
@@ -86,6 +87,14 @@ export class ListRunComponent implements OnInit, OnDestroy, AfterViewInit {
 	// for anything that needs to count/toggle across the whole run (checkAll totals, "N of M").
 	private get allRunItemsFlat(): RunItem[] {
 		return this.runItems.flatMap(i => [i, ...i.subtasks]);
+	}
+
+	get completedByColorMap(): Map<string, string> {
+		return getCompletedByColorMap(this.allRunItemsFlat);
+	}
+
+	colorFor(item: RunItem): string | null {
+		return item.completedByName ? this.completedByColorMap.get(item.completedByName) ?? null : null;
 	}
 
 	private sortedSubtasksFor(parent: RunItem): RunItem[] {

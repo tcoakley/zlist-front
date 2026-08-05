@@ -1,6 +1,6 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { List, ListItem, ListInvitationInfo, ListMember, ListPendingInvite, ListRun, ListRunItem, RunHistorySummary, InviteResult, UserPendingInvitation } from '../../../models/list.model';
+import { List, ListItem, ListInvitationInfo, ListMember, ListPendingInvite, ListRun, ListRunItem, RunHistorySummary, AllListsRunSummary, InviteResult, UserPendingInvitation } from '../../../models/list.model';
 import { ListService } from '../../services/list.service';
 
 @Injectable({ providedIn: 'root' })
@@ -220,6 +220,16 @@ export class ListStore {
 		this.error.set(null);
 		try {
 			return await firstValueFrom(this.listService.getListRunHistory(listId));
+		} catch (err: any) {
+			this.error.set(err?.error ?? err);
+			return null;
+		}
+	}
+
+	async loadAllRunHistory(days = 365): Promise<AllListsRunSummary[] | null> {
+		this.error.set(null);
+		try {
+			return await firstValueFrom(this.listService.getAllRunHistory(days));
 		} catch (err: any) {
 			this.error.set(err?.error ?? err);
 			return null;

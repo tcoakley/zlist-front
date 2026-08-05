@@ -11,6 +11,7 @@ import { TermsComponent } from './components/terms/terms.component';
 import { PrivacyComponent } from './components/privacy/privacy.component';
 import { AboutComponent } from './components/about/about.component';
 import { ListHistoryComponent } from './components/list-history/list-history.component';
+import { AllHistoryComponent } from './components/all-history/all-history.component';
 import { InviteAcceptComponent } from './components/invite-accept/invite-accept.component';
 import { SelectListsComponent } from './components/select-lists/select-lists.component';
 import { UpgradeComponent } from './components/upgrade/upgrade.component';
@@ -35,6 +36,7 @@ export const routes: Routes = [
 	{ path: 'lists/:id', component: ListDetailComponent, canActivate: [AuthGuard], canDeactivate: [unsavedChangesGuard] },
 	{ path: 'lists/:listId/run/:runId', component: ListRunComponent, canActivate: [AuthGuard] },
 	{ path: 'lists/:listId/history', component: ListHistoryComponent, canActivate: [AuthGuard] },
+	{ path: 'history', component: AllHistoryComponent, canActivate: [AuthGuard] },
 	{ path: 'profile', component: ProfileComponent, canActivate: [AuthGuard] },
 	{ path: 'account', component: AccountComponent, canActivate: [AuthGuard] },
 	{ path: 'contact', component: ContactComponent, canActivate: [AuthGuard] },

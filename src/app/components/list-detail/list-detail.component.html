@@ -123,8 +123,8 @@
 							tabindex="-1"
 						></textarea>
 
-						@if (item.subtasks.length === 0 && item.id > 0) {
-							<button class="create-subtasks-btn" (click)="startSubtasks(item)">&#43; Create Subtasks</button>
+						@if (item.subtasks.length === 0 && item.itemName.trim()) {
+							<button class="create-subtasks-btn" [disabled]="item.isSaving" (click)="startSubtasks(item)">&#43; Create Subtasks</button>
 						} @else if (item.subtasks.length) {
 							<div class="subtask-list" cdkDropList (cdkDropListDropped)="onSubtaskDrop($event, item)">
 								@for (subtask of item.subtasks; track $index; let subIdx = $index) {

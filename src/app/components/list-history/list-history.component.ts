@@ -5,6 +5,14 @@ import { UserStore } from '../../stores/user/user.store';
 import { TitleService } from '../../services/title.service';
 import { SnackbarService } from '../../services/snackbar.service';
 import { RunHistorySummary, ListRunItem } from '../../../models/list.model';
+import { getCompletedByColorMap } from '../../utils/completed-by-colors';
+
+interface HistoryMonthGroup {
+	key: string;
+	label: string;
+	runs: RunHistorySummary[];
+	expanded: boolean;
+}
 
 interface ModalItem {
 	id: number;
@@ -38,6 +46,7 @@ export class ListHistoryComponent implements OnInit, AfterViewInit {
 	listName = '';
 	isOwner = false;
 	history: RunHistorySummary[] = [];
+	historyGroups: HistoryMonthGroup[] = [];
 	loading = true;
 	viewReady = false;
 	confirmingDeleteRunId: number | null = null;
@@ -76,10 +85,36 @@ export class ListHistoryComponent implements OnInit, AfterViewInit {
 				const dateB = new Date(b.completedAt ?? b.createdAt).getTime();
 				return dateB - dateA;
 			});
+			this.historyGroups = this.buildMonthGroups(this.history);
 		} else {
 			this.snackbarService.showMessage(this.listStore.error(), 'error');
 		}
 		this.loading = false;
+	}
+
+	// Groups runs by month so a list with a long history doesn't render as one endless flat
+	// list — only the most recent month starts expanded, since that's what anyone opening the
+	// page actually wants to see first.
+	private buildMonthGroups(history: RunHistorySummary[]): HistoryMonthGroup[] {
+		const groups: HistoryMonthGroup[] = [];
+		const byKey = new Map<string, HistoryMonthGroup>();
+		for (const run of history) {
+			const date = new Date(run.createdAt);
+			const key = `${date.getFullYear()}-${date.getMonth()}`;
+			let group = byKey.get(key);
+			if (!group) {
+				const label = date.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+				group = { key, label, runs: [], expanded: groups.length === 0 };
+				byKey.set(key, group);
+				groups.push(group);
+			}
+			group.runs.push(run);
+		}
+		return groups;
+	}
+
+	toggleGroup(group: HistoryMonthGroup) {
+		group.expanded = !group.expanded;
 	}
 
 	formatDateTime(dateStr: string): string {
@@ -97,6 +132,18 @@ export class ListHistoryComponent implements OnInit, AfterViewInit {
 			return [...incomplete, ...complete];
 		}
 		return [...this.modalItems].sort(byOrder);
+	}
+
+	private get allModalItemsFlat(): ModalItem[] {
+		return this.modalItems.flatMap(i => [i, ...i.subtasks]);
+	}
+
+	get completedByColorMap(): Map<string, string> {
+		return getCompletedByColorMap(this.allModalItemsFlat);
+	}
+
+	colorFor(item: ModalItem): string | null {
+		return item.completedByName ? this.completedByColorMap.get(item.completedByName) ?? null : null;
 	}
 
 	sortedSubtasksFor(parent: ModalItem): ModalItem[] {
@@ -192,6 +239,10 @@ export class ListHistoryComponent implements OnInit, AfterViewInit {
 		const ok = await this.listStore.deleteListRun(run.id);
 		if (ok) {
 			this.history = this.history.filter(h => h.id !== run.id);
+			for (const group of this.historyGroups) {
+				group.runs = group.runs.filter(r => r.id !== run.id);
+			}
+			this.historyGroups = this.historyGroups.filter(g => g.runs.length > 0);
 		} else {
 			this.snackbarService.showMessage(this.listStore.error(), 'error');
 		}

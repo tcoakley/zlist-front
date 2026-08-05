@@ -1,0 +1,74 @@
+<div class="history-container" style="opacity: 0">
+
+@if (viewReady) {
+<div class="top-bar">
+	<a routerLink="/lists" class="back-btn">&#8592; Lists</a>
+</div>
+
+<h1 class="page-title">Activity</h1>
+
+@if (loading) {
+	<div class="status-msg">Loading activity...</div>
+} @else if (!hasActivity) {
+	<div class="status-msg">No activity yet — launch a list to start building your history.</div>
+} @else {
+	<div class="calendar-month">
+		<div class="calendar-nav">
+			<button class="nav-btn" [disabled]="!canGoOlder" (click)="prevYear()" title="Previous year">&#171;</button>
+			<button class="nav-btn" [disabled]="!canGoOlder" (click)="prevMonth()" title="Previous month">&#8249;</button>
+			<span class="calendar-month-label">{{ currentMonth?.label }}</span>
+			<button class="nav-btn" [disabled]="!canGoNewer" (click)="nextMonth()" title="Next month">&#8250;</button>
+			<button class="nav-btn" [disabled]="!canGoNewer" (click)="nextYear()" title="Next year">&#187;</button>
+		</div>
+		<div class="calendar-grid">
+			@for (wd of weekdayLabels; track $index) {
+				<div class="calendar-weekday">{{ wd }}</div>
+			}
+			@for (cell of currentMonth?.cells; track $index) {
+				@if (cell) {
+					<div
+						class="calendar-day"
+						[class.level-0]="cell.level === 0"
+						[class.level-1]="cell.level === 1"
+						[class.level-2]="cell.level === 2"
+						[class.level-3]="cell.level === 3"
+						[class.has-runs]="cell.count > 0"
+						[title]="cell.count + ' run' + (cell.count === 1 ? '' : 's')"
+						(click)="jumpToDay(cell)"
+					>{{ cell.day }}</div>
+				} @else {
+					<div class="calendar-day empty"></div>
+				}
+			}
+		</div>
+	</div>
+
+	<div class="day-feed">
+		@if (visibleDayGroups.length === 0) {
+			<div class="status-msg">No activity in {{ currentMonth?.label }}.</div>
+		} @else {
+			@for (group of visibleDayGroups; track group.key) {
+				<div class="day-group" [id]="'day-' + group.key" [class.highlighted]="highlightedDay === group.key">
+					<div class="day-header">{{ group.label }}</div>
+					<div class="history-list">
+						@for (run of group.runs; track run.id) {
+							<div class="history-row">
+								<div class="run-meta">
+									<span class="run-list-name">{{ run.listName }}</span>
+									<span class="run-started">{{ formatTime(run.createdAt) }}</span>
+								</div>
+								<div class="run-summary">
+									<span class="run-count">{{ run.completedItems }} of {{ run.totalItems }} completed</span>
+									<a class="view-btn" [routerLink]="['/lists', run.listId, 'history']">View</a>
+								</div>
+							</div>
+						}
+					</div>
+				</div>
+			}
+		}
+	</div>
+}
+}
+
+</div>

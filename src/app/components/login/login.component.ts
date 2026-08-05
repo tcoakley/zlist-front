@@ -1,6 +1,7 @@
-import { Component, AfterViewInit, inject, effect, computed } from '@angular/core';
+import { Component, AfterViewInit, inject, effect, computed, HostListener } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AutofocusDirective } from '../../directives/autofocus.directive';
 import { SnackbarService } from '../../services/snackbar.service';
 import { UserStore } from '../../stores/user/user.store';
@@ -26,6 +27,15 @@ export class LoginComponent implements AfterViewInit {
 	private router = inject(Router);
 	private route = inject(ActivatedRoute);
 	private snackbarService = inject(SnackbarService);
+	private sanitizer = inject(DomSanitizer);
+
+	// youtube-nocookie.com (privacy-enhanced mode) avoids setting YouTube tracking cookies until
+	// the visitor actually opens the modal. The iframe itself is only mounted while the modal is
+	// open (see template) — that's what actually stops playback on close, not this URL.
+	protected readonly demoVideoUrl: SafeResourceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+		'https://www.youtube-nocookie.com/embed/-YPPuLAa83w?autoplay=1&rel=0'
+	);
+	protected showDemoModal = false;
 
 	// Covers both the in-flight "remember me" silent restore (authInitialized still false) and
 	// the brief window after it succeeds but before the effect below navigates away — in both
@@ -60,5 +70,18 @@ export class LoginComponent implements AfterViewInit {
 
 	onGoogleCredential(credential: string) {
 		this.userStore.loginWithGoogle(credential, this.rememberMe);
+	}
+
+	openDemoModal() {
+		this.showDemoModal = true;
+	}
+
+	closeDemoModal() {
+		this.showDemoModal = false;
+	}
+
+	@HostListener('document:keydown.escape')
+	closeDemoModalOnEscape() {
+		if (this.showDemoModal) this.showDemoModal = false;
 	}
 }
