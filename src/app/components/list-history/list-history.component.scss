@@ -36,6 +36,51 @@
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.month-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	background: transparent;
+	border: none;
+	border-bottom: 1px solid $border-subtle;
+	padding: 10px 4px;
+	margin: 0;
+	cursor: pointer;
+	text-align: left;
+
+	.expand-btn {
+		flex-shrink: 0;
+		background: transparent;
+		border: none;
+		color: $icon-color;
+		font-size: 0.6rem;
+		transition: transform 0.2s ease, color 0.15s ease;
+
+		&.expanded {
+			transform: rotate(90deg);
+			color: $primary;
+		}
+	}
+
+	.month-label {
+		font-weight: 600;
+		color: $text-primary;
+		font-size: 0.9rem;
+	}
+
+	.month-count {
+		margin-left: auto;
+		color: $text-faint;
+		font-size: 0.78rem;
+	}
+
+	&:hover .month-label {
+		color: $primary;
+	}
 }
 
 .history-row {

@@ -10,33 +10,42 @@
 	} @else if (history.length === 0) {
 		<div class="status-msg">No runs yet.</div>
 	} @else {
-		<div class="history-list">
-			@for (run of history; track run.id) {
-				<div class="history-row">
-					<div class="run-meta">
-						<span class="run-started">{{ formatDateTime(run.createdAt) }}</span>
-						<span class="arrow">&#8594;</span>
-						<span class="run-completed">{{ run.completedAt ? formatDateTime(run.completedAt) : '—' }}</span>
-					</div>
-					<div class="run-summary">
-						<span class="run-count">{{ run.completedItems }} of {{ run.totalItems }} completed</span>
-						<div class="run-actions">
-							@if (isOwner) {
-								@if (confirmingDeleteRunId === run.id) {
-									<button class="confirm-yes-btn" (click)="deleteRun(run, $event)">Yes</button>
-									<button class="confirm-no-btn" (click)="cancelDeleteRun($event)">No</button>
-								} @else {
-									<button class="delete-run-btn" (click)="startDeleteRun(run, $event)" title="Delete run">
-										<img src="assets/icon-trash.svg" alt="" />
-									</button>
-								}
-							}
-							<button class="view-btn" (click)="openView(run)">View</button>
+		@for (group of historyGroups; track group.key) {
+			<button class="month-header" (click)="toggleGroup(group)">
+				<span class="expand-btn" [class.expanded]="group.expanded">&#9654;</span>
+				<span class="month-label">{{ group.label }}</span>
+				<span class="month-count">{{ group.runs.length }} run{{ group.runs.length === 1 ? '' : 's' }}</span>
+			</button>
+			@if (group.expanded) {
+				<div class="history-list">
+					@for (run of group.runs; track run.id) {
+						<div class="history-row">
+							<div class="run-meta">
+								<span class="run-started">{{ formatDateTime(run.createdAt) }}</span>
+								<span class="arrow">&#8594;</span>
+								<span class="run-completed">{{ run.completedAt ? formatDateTime(run.completedAt) : '—' }}</span>
+							</div>
+							<div class="run-summary">
+								<span class="run-count">{{ run.completedItems }} of {{ run.totalItems }} completed</span>
+								<div class="run-actions">
+									@if (isOwner) {
+										@if (confirmingDeleteRunId === run.id) {
+											<button class="confirm-yes-btn" (click)="deleteRun(run, $event)">Yes</button>
+											<button class="confirm-no-btn" (click)="cancelDeleteRun($event)">No</button>
+										} @else {
+											<button class="delete-run-btn" (click)="startDeleteRun(run, $event)" title="Delete run">
+												<img src="assets/icon-trash.svg" alt="" />
+											</button>
+										}
+									}
+									<button class="view-btn" (click)="openView(run)">View</button>
+								</div>
+							</div>
 						</div>
-					</div>
+					}
 				</div>
 			}
-		</div>
+		}
 	}
 	}
 

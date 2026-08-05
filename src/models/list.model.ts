@@ -38,6 +38,16 @@ export interface RunHistorySummary {
 	completedItems: number;
 }
 
+export interface AllListsRunSummary {
+	id: number;
+	listId: number;
+	listName: string;
+	createdAt: string;
+	completedAt?: string;
+	totalItems: number;
+	completedItems: number;
+}
+
 export interface List {
 	id: number;
 	listName: string;

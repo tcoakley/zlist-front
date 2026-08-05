@@ -1,6 +1,7 @@
 <div class="menu-container" *ngIf="isOpen" @bounceIn>
 	<ul>
 		<li><a (click)="navigateTo('/lists')">Lists</a></li>
+		<li><a (click)="navigateTo('/history')">Activity</a></li>
 		<li><a (click)="navigateTo('/profile')">Profile / Settings</a></li>
 		<li><a (click)="navigateTo('/account')">Account</a></li>
 		@if (installService.isAndroid && installService.canInstall()) {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, TimeoutError } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
-import { List, ListItem, ListInvitationInfo, ListMember, ListPendingInvite, ListRun, ListRunItem, RunHistorySummary, InviteResult, UserPendingInvitation } from '../../models/list.model';
+import { List, ListItem, ListInvitationInfo, ListMember, ListPendingInvite, ListRun, ListRunItem, RunHistorySummary, AllListsRunSummary, InviteResult, UserPendingInvitation } from '../../models/list.model';
 import { HttpService } from './http.service';
 
 @Injectable({
@@ -74,6 +74,10 @@ export class ListService {
 
 	getListRunHistory(listId: number): Observable<RunHistorySummary[]> {
 		return this.http.get<RunHistorySummary[]>(`${this.base}/GetListRunHistory/${listId}`);
+	}
+
+	getAllRunHistory(days = 365): Observable<AllListsRunSummary[]> {
+		return this.http.get<AllListsRunSummary[]>(`${this.base}/GetAllRunHistory?days=${days}`);
 	}
 
 	deleteListRun(runId: number): Observable<boolean> {
