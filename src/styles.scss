@@ -106,27 +106,29 @@ button {
 		}
 	}
 
-	.spinner {
-		display: inline-block;
-		width: 16px;
-		height: 16px;
-		border: 2px solid $border;
-		border-top-color: $primary;
-		border-radius: 50%;
-		animation: spin 0.8s linear infinite;
-		margin-left: 8px;
-		vertical-align: middle;
-	}
-
-	@keyframes spin {
-		from { transform: rotate(0deg); }
-		to   { transform: rotate(360deg); }
-	}
-
 	button[disabled] {
 		opacity: 0.7;
 		cursor: not-allowed;
 	}
+}
+
+/* Loading spinner — global so it works both inside a button (most usages) and standalone
+   (e.g. the login page's session-restore indicator). */
+.spinner {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	border: 2px solid $border;
+	border-top-color: $primary;
+	border-radius: 50%;
+	animation: spin 0.8s linear infinite;
+	margin-left: 8px;
+	vertical-align: middle;
+}
+
+@keyframes spin {
+	from { transform: rotate(0deg); }
+	to   { transform: rotate(360deg); }
 }
 
 /* Primary button style */
