@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AutofocusDirective } from '../../directives/autofocus.directive';
 import { SnackbarService } from '../../services/snackbar.service';
+import { SeoService } from '../../services/seo.service';
 import { UserModel } from '../../../models/user.model';
 import { UserStore } from '../../stores/user/user.store';
 import { environment } from '../../../environments/environment';
@@ -29,6 +30,7 @@ export class SignupComponent implements OnInit, AfterViewInit {
 
 	protected userStore = inject(UserStore);
 	private snackbarService = inject(SnackbarService);
+	private seoService = inject(SeoService);
 	private router = inject(Router);
 	private route = inject(ActivatedRoute);
 	private ngZone = inject(NgZone);
@@ -46,6 +48,7 @@ export class SignupComponent implements OnInit, AfterViewInit {
 
 	ngOnInit() {
 		this.inviteToken = this.route.snapshot.queryParamMap.get('inviteToken') ?? '';
+		this.seoService.setPageSeo('Sign Up — zChecklist', '/signup');
 		this.formReady();
 	}
 

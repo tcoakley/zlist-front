@@ -1,11 +1,11 @@
 {
   "/api": {
-    "target": "https://localhost:7224",
+    "target": "https://127.0.0.1:7224",
     "secure": false,
     "changeOrigin": true
   },
   "/hubs": {
-    "target": "https://localhost:7224",
+    "target": "https://127.0.0.1:7224",
     "secure": false,
     "changeOrigin": true,
     "ws": true
