@@ -80,7 +80,7 @@
 
 	<div class="or-divider"><span>or</span></div>
 
-	<button class="create-account-btn" type="button" routerLink="/signup">Create a free account</button>
+	<a class="create-account-btn" routerLink="/signup">Create a free account</a>
 
 	}
 </div>
@@ -128,7 +128,7 @@
 	<p class="emphasis">Confidence that nothing was forgotten. That&rsquo;s the whole point.</p>
 </div>
 
-<p class="copyright">&copy; {{ currentYear }} zChecklist. All rights reserved.</p>
+<p class="copyright">&copy; {{ currentYear }} zChecklist. All rights reserved. &middot; <a routerLink="/terms">Terms</a> &middot; <a routerLink="/privacy">Privacy</a></p>
 
 @if (showDemoModal) {
 	<div class="modal-overlay" (click)="closeDemoModal()">

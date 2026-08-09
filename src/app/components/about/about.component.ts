@@ -2,6 +2,7 @@ import { Component, inject, signal, effect, OnInit, AfterViewInit } from '@angul
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TitleService } from '../../services/title.service';
+import { SeoService } from '../../services/seo.service';
 import { VersionService } from '../../services/version.service';
 import { AppVersion } from '../../../models/list.model';
 import { UserStore } from '../../stores/user/user.store';
@@ -18,6 +19,7 @@ export class AboutComponent implements OnInit, AfterViewInit {
 	protected versions: AppVersion[] = [];
 	protected userStore = inject(UserStore);
 	private titleService = inject(TitleService);
+	private seoService = inject(SeoService);
 	private versionService = inject(VersionService);
 
 	// Defaults to the version tab for a logged-in user, about for a logged-out one — but only
@@ -41,6 +43,7 @@ export class AboutComponent implements OnInit, AfterViewInit {
 
 	ngOnInit() {
 		this.titleService.setTitle('About');
+		this.seoService.setPageSeo('About — zChecklist', '/about');
 		this.loadVersions();
 	}
 
